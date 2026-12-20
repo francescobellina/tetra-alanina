@@ -11,7 +11,7 @@
 <script src="vendor/plotly.min.js?v=3b6e15d45d" defer></script>
 <script src="dati/indice.js?v=cdc12a3e7a" defer></script>
 <script src="molecola.js?v=2f6d33a3c9" defer></script>
-<script src="app.js?v=98e48ac6b8" defer></script>
+<script src="app.js?v=59d0da981a" defer></script>
 <meta name="author" content="Francesco Bellina">
 <style>.occhiello a.torna-indice{color:inherit;text-decoration:underline;text-underline-offset:3px}.occhiello a.torna-indice:hover,.occhiello a.torna-indice:focus-visible{text-decoration-thickness:2px}</style>
 </head>
@@ -251,7 +251,8 @@
     <div id="carico" class="carico" hidden>Carico la replica…</div>
 
     <article class="scheda pannello" id="p-esplora">
-      <div class="riga-titolo"><h2>La molecola e il suo piano di Ramachandran</h2><p class="nota" id="n-serie"></p></div>
+      <div class="riga-titolo"><h2>La molecola e il suo piano di Ramachandran <button type="button" class="info" aria-expanded="false" aria-controls="info-esplora" title="Come nasce la traiettoria: passo d'integrazione, frame e comandi" aria-label="Informazioni su traiettoria, passo d'integrazione e frame">i</button></h2><p class="nota" id="n-serie"></p></div>
+      <div class="riquadro-info" id="info-esplora" hidden></div>
       <div class="due-colonne">
         <div class="vista-3d">
           <canvas id="molecola" aria-label="Vista 3D del peptide: trascina per ruotare, rotella per ingrandire, tasto destro o Maiuscole per spostare"></canvas>
