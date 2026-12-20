@@ -143,7 +143,7 @@
     };
   }
   let stato = predefinito();
-  let tema = "scuro";
+  let tema = "chiaro"; // il predefinito; lo scuro (blu notte) a richiesta
   let R = null; // la replica caricata
   let serie = null; // { indici (1 ps), evento }
   let i = 0; // frame mostrato nella serie
@@ -1444,7 +1444,7 @@
     $("tema").addEventListener("click", () => {
       impostaTema(tema === "scuro" ? "chiaro" : "scuro");
       $("tema").textContent = tema === "scuro" ? "Tema chiaro" : "Tema scuro";
-      $("tema").setAttribute("aria-pressed", String(tema === "chiaro"));
+      $("tema").setAttribute("aria-pressed", String(tema === "scuro"));
     });
     $("stampa").addEventListener("click", stampa);
     // stampa con Ctrl/Cmd+P: almeno il tema chiaro (i grafici in WebGL possono mancare sulla carta)

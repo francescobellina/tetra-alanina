@@ -1,5 +1,5 @@
-/* Cruscotto PR1 (web). Stesso stile del laboratorio sulle diffusion maps: tema blu notte,
-   tema chiaro a richiesta e in stampa. Testo controllato per il contrasto (WCAG AA). */
+/* Cruscotto PR1 (web). Stesso stile del laboratorio sulle diffusion maps: tema chiaro di base
+   (dal 20/12/2026) e in stampa, blu notte a richiesta. Testo controllato per il contrasto (WCAG AA). */
 
 :root,
 :root[data-tema="scuro"] {
