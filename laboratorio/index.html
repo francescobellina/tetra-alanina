@@ -11,7 +11,7 @@
 <script src="vendor/plotly.min.js?v=3b6e15d45d" defer></script>
 <script src="dati/indice.js?v=cdc12a3e7a" defer></script>
 <script src="molecola.js?v=2f6d33a3c9" defer></script>
-<script src="app.js?v=59d0da981a" defer></script>
+<script src="app.js?v=38e725e805" defer></script>
 <meta name="author" content="Francesco Bellina">
 <style>.occhiello a.torna-indice{color:inherit;text-decoration:underline;text-underline-offset:3px}.occhiello a.torna-indice:hover,.occhiello a.torna-indice:focus-visible{text-decoration-thickness:2px}</style>
 </head>
@@ -269,7 +269,8 @@
     </article>
 
     <article class="scheda pannello" id="p-energia">
-      <div class="riga-titolo"><h2>Energia libera dal vivo</h2><p class="nota" id="n-energia"></p></div>
+      <div class="riga-titolo"><h2>Energia libera dal vivo <button type="button" class="info" aria-expanded="false" aria-controls="info-energia" title="Potenziale di forza media, entropia, ipotesi ergodica" aria-label="Informazioni sull'energia libera">i</button></h2><p class="nota" id="n-energia"></p></div>
+      <div class="riquadro-info" id="info-energia" hidden></div>
       <div class="due-colonne">
         <div class="contenitore-grafico"><div id="g-superficie" class="grafico"></div></div>
         <div class="contenitore-grafico"><div id="g-rg" class="grafico"></div></div>
