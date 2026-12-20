@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="it" data-tema="scuro" data-pubblico="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio interattivo · La tetra-alanina in acqua</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="stile.css?v=06696d7b4f">
+<!-- tutto locale: plotly.js dal pacchetto del progetto, i dati da prepara_dati.py -->
+<script>window.PR1_VERSIONI = {"rep01":"7ed8120f00","rep02":"45ccad9ba9","rep03":"d08cda3ea1","rep04":"858a9b572d"};</script>
+<script src="vendor/plotly.min.js?v=3b6e15d45d" defer></script>
+<script src="dati/indice.js?v=cdc12a3e7a" defer></script>
+<script src="molecola.js?v=2f6d33a3c9" defer></script>
+<script src="app.js?v=a9ba004884" defer></script>
+<meta name="author" content="Francesco Bellina">
+<style>.occhiello a.torna-indice{color:inherit;text-decoration:underline;text-underline-offset:3px}.occhiello a.torna-indice:hover,.occhiello a.torna-indice:focus-visible{text-decoration-thickness:2px}</style>
+</head>
+<body>
+<header class="testata">
+  <div class="testata-testo">
+    <p class="occhiello"><a class="torna-indice" href="../">← La tetra-alanina in acqua</a> · relazione</p>
+    <h1>Laboratorio interattivo</h1>
+    <p class="sottotitolo">Ace-(Ala)<sub>4</sub>-NMe in acqua: quattro repliche da 31&nbsp;ns, riprodotte frame per
+      frame. Qui non si simula niente: si guarda la fisica mentre succede.</p>
+  </div>
+  <div class="testata-azioni">
+    <button type="button" id="tema" class="bottone-secondario" aria-pressed="false">Tema chiaro</button>
+    <button type="button" id="stampa" class="bottone-secondario" title="Stampa il frame mostrato: tema chiaro, una pagina orizzontale per pannello">Stampa</button>
+  </div>
+</header>
+
+<section class="guida" aria-labelledby="t-guida">
+  <details id="guida-aperta" open>
+    <summary><h2 id="t-guida">Guida</h2><span class="nota">sei schede; un clic qui la chiude e la riapre</span></summary>
+    <div class="guida-corpo">
+      <div class="schede-tab" role="tablist" id="tab"></div>
+      <div id="pannelli-tab"></div>
+    </div>
+  </details>
+</section>
+
+<div id="avviso" class="avviso" role="alert" hidden></div>
+
+<main class="griglia">
+  <!-- ================================================================ comandi -->
+  <aside class="lato lato-sinistro" aria-label="Comandi">
+    <details class="gruppo" open>
+      <summary>Dati</summary>
+      <label class="campo">Replica
+        <select id="c-replica"></select>
+      </label>
+      <label class="campo">Un frame ogni
+        <select id="c-passo" title="Quanti ps fra due frame riprodotti: 1 ps mostra tutto, 20 ps scorre la replica in fretta">
+          <option value="1">1 ps</option>
+          <option value="2">2 ps</option>
+          <option value="5">5 ps</option>
+          <option value="10" selected>10 ps</option>
+          <option value="20">20 ps</option>
+        </select>
+      </label>
+      <p class="nota" id="n-dati"></p>
+    </details>
+
+    <details class="gruppo" open>
+      <summary>Riproduzione</summary>
+      <label class="campo">Velocità
+        <select id="c-velocita" title="Frame al secondo del play (veloce e rapidissima saltano anche dei frame)">
+          <option value="lenta">lenta</option>
+          <option value="normale" selected>normale</option>
+          <option value="veloce">veloce</option>
+          <option value="rapidissima">rapidissima</option>
+        </select>
+      </label>
+      <label class="interruttore"><input type="checkbox" id="c-ripeti"> <span>ricomincia alla fine</span></label>
+      <p class="nota">Tasti: spazio = play/pausa, ← → = un frame, Inizio/Fine = primo/ultimo frame.</p>
+    </details>
+
+    <details class="gruppo" open>
+      <summary>Molecola 3D</summary>
+      <label class="campo">Rappresentazione
+        <select id="c-rappr">
+          <option value="bastoncini" selected>bastoncini</option>
+          <option value="sfere e bastoncini">sfere e bastoncini</option>
+          <option value="sfere piene">sfere piene</option>
+          <option value="scheletro">scheletro + bastoncini</option>
+        </select>
+      </label>
+      <label class="campo">Colore
+        <select id="c-colore">
+          <option value="residuo" selected>per residuo</option>
+          <option value="elemento">per elemento</option>
+          <option value="regione">per regione (αR, β, PPII, altro)</option>
+        </select>
+      </label>
+      <label class="interruttore"><input type="checkbox" id="c-idrogeni" checked> <span>idrogeni</span></label>
+      <label class="interruttore"><input type="checkbox" id="c-etichette" checked> <span title="Il nome di ogni residuo accanto al suo Cα (nei cappucci, accanto al metile)">nomi dei residui</span></label>
+      <label class="interruttore"><input type="checkbox" id="c-profondita" checked> <span title="Gli atomi più lontani sfumano verso lo sfondo">sfumatura di profondità</span></label>
+      <button type="button" id="c-centra" class="bottone-secondario largo">Centra la vista</button>
+    </details>
+
+    <details class="gruppo" open>
+      <summary>Piano di Ramachandran</summary>
+      <label class="campo">Residuo (anche per l'energia libera)
+        <select id="c-residuo" title="Il residuo del piano di Ramachandran, delle frazioni e di G(φ, ψ)">
+          <option value="0">Ala1</option>
+          <option value="1" selected>Ala2</option>
+          <option value="2">Ala3</option>
+          <option value="3">Ala4</option>
+        </select>
+      </label>
+      <label class="cursore" title="Quanti frame precedenti disegnare come scia (anche sulla mappa)">scia <input type="range" id="c-scia" min="0" max="100" step="1" value="30"><output id="v-scia"></output></label>
+      <label class="interruttore"><input type="checkbox" id="c-regioni" checked> <span title="I nuclei αR, β e PPII di Graf et al. 2007, usati anche per gli eventi rari">regioni di Graf</span></label>
+    </details>
+
+    <details class="gruppo" open>
+      <summary>Energia libera</summary>
+      <label class="campo">G(φ, ψ) come
+        <select id="c-vista-g">
+          <option value="superficie" selected>superficie 3D</option>
+          <option value="mappa">mappa 2D</option>
+        </select>
+      </label>
+      <label class="interruttore"><input type="checkbox" id="c-riferimento" checked> <span>G(R<sub>g</sub>) delle quattro repliche, con l'errore</span></label>
+    </details>
+
+    <details class="gruppo" open>
+      <summary>Strutture per energia libera</summary>
+      <label class="campo">Fasce di
+        <select id="c-fascia" title="Larghezza delle fasce di energia libera (Granata et al. 2015: 6 kJ/mol)">
+          <option value="3">3 kJ/mol</option>
+          <option value="6" selected>6 kJ/mol, come l'articolo</option>
+        </select>
+      </label>
+      <label class="campo">Strutture per fascia
+        <select id="c-quante" title="Quali stati mostrare in ogni fascia di energia libera">
+          <option value="nalfa" selected>una per numero di residui in αR (0–4)</option>
+          <option value="6">le 6 più popolate</option>
+          <option value="12">le 12 più popolate</option>
+          <option value="tutte">tutte</option>
+        </select>
+      </label>
+    </details>
+
+    <details class="gruppo" open>
+      <summary>Diffusion map</summary>
+      <label class="campo">Colore dei punti
+        <select id="c-dm-colore" title="Che cosa dicono i colori dei punti della mappa">
+          <option value="replica" selected>la replica mostrata in evidenza</option>
+          <option value="nalfa">residui in αR (0–4)</option>
+          <option value="regione">regione del residuo scelto</option>
+        </select>
+      </label>
+      <label class="campo">Colore sui piani di Ramachandran
+        <select id="c-dm-coord" title="La coordinata di diffusione che colora i punti nei quattro piani">
+          <option value="dc1" selected>DC₁</option>
+          <option value="dc2">DC₂</option>
+        </select>
+      </label>
+      <label class="interruttore"><input type="checkbox" id="c-dm-sola"> <span>solo la replica mostrata</span></label>
+      <p class="nota">Il residuo dei colori per regione è quello del piano di Ramachandran.</p>
+    </details>
+
+    <details class="gruppo" open>
+      <summary>Termalizzazione</summary>
+      <fieldset class="campo gruppo-spunte">
+        <legend>Grandezze</legend>
+        <label class="interruttore"><input type="checkbox" data-grandezza="T" checked> <span>temperatura</span></label>
+        <label class="interruttore"><input type="checkbox" data-grandezza="densita" checked> <span>densità</span></label>
+        <label class="interruttore"><input type="checkbox" data-grandezza="E_pot"> <span>energia potenziale</span></label>
+        <label class="interruttore"><input type="checkbox" data-grandezza="P"> <span>pressione (ogni 10 ps)</span></label>
+      </fieldset>
+      <label class="campo">Produzione
+        <select id="c-term-prod" title="Quanta produzione mostrare">
+          <option value="3" selected>primi 3 ns, un punto per ps</option>
+          <option value="tutta">31 ns, un punto ogni 10 ps</option>
+        </select>
+      </label>
+      <label class="campo">Media mobile
+        <select id="c-term-media" title="Media centrata sui punti entro ± metà finestra: il valore istantaneo resta, più chiaro">
+          <option value="0" selected>nessuna</option>
+          <option value="10">su 10 ps</option>
+          <option value="100">su 100 ps</option>
+          <option value="1000">su 1 ns</option>
+        </select>
+      </label>
+      <label class="interruttore"><input type="checkbox" id="c-term-scala" checked> <span>stessa scala nelle tre fasi</span></label>
+    </details>
+
+    <details class="gruppo" open>
+      <summary>Eventi rari</summary>
+      <p class="nota" id="n-eventi"></p>
+      <div class="due">
+        <label class="campo">Residuo
+          <select id="c-ev-residuo">
+            <option value="tutti" selected>tutti</option>
+            <option value="0">Ala1</option>
+            <option value="1">Ala2</option>
+            <option value="2">Ala3</option>
+            <option value="3">Ala4</option>
+          </select>
+        </label>
+        <label class="campo">Verso
+          <select id="c-ev-verso">
+            <option value="entrambi" selected>entrambi</option>
+            <option value="verso">verso αR</option>
+            <option value="da">da αR</option>
+          </select>
+        </label>
+      </div>
+      <label class="campo">Passaggi: uscita · residuo · da → a · durata
+        <select id="c-eventi" size="7" class="elenco" title="Doppio clic per isolare il passaggio"></select>
+      </label>
+      <label class="campo">Finestra
+        <select id="c-margine" title="Quanti ps prima dell'uscita e dopo l'entrata mostrare">
+          <option value="20">± 20 ps</option>
+          <option value="50" selected>± 50 ps</option>
+          <option value="100">± 100 ps</option>
+          <option value="250">± 250 ps</option>
+        </select>
+      </label>
+      <div class="due">
+        <button type="button" id="c-isola" class="bottone" title="Mostra solo i frame intorno al passaggio scelto, uno per ps">Isola</button>
+        <button type="button" id="c-torna" class="bottone-secondario" disabled title="Di nuovo tutta la replica, al frame più vicino all'uscita">Torna alla replica</button>
+      </div>
+    </details>
+
+    <details class="gruppo">
+      <summary>Pannelli</summary>
+      <label class="interruttore"><input type="checkbox" data-pannello="p-esplora" checked> <span>molecola e piano</span></label>
+      <label class="interruttore"><input type="checkbox" data-pannello="p-tempo" checked> <span>linea del tempo</span></label>
+      <label class="interruttore"><input type="checkbox" data-pannello="p-energia" checked> <span>energia libera</span></label>
+      <label class="interruttore"><input type="checkbox" data-pannello="p-stati" checked> <span>strutture per energia libera</span></label>
+      <label class="interruttore"><input type="checkbox" data-pannello="p-mappa" checked> <span>diffusion map</span></label>
+      <label class="interruttore"><input type="checkbox" data-pannello="p-dmpiani" checked> <span>diffusion map sui piani</span></label>
+      <label class="interruttore"><input type="checkbox" data-pannello="p-term" checked> <span>termalizzazione e protocollo</span></label>
+      <button type="button" id="c-ripristina" class="bottone-secondario largo">Ripristina tutto</button>
+    </details>
+  </aside>
+
+  <!-- ================================================================ pannelli -->
+  <section class="centro" aria-label="Pannelli">
+    <div class="barra" role="group" aria-label="Riproduzione">
+      <button type="button" id="b-play" class="tondo" aria-label="Play" title="Play (spazio)">▶</button>
+      <button type="button" id="b-stop" class="tondo secondario" aria-label="Stop: torna al frame 0" title="Stop: torna al frame 0 (Inizio)">■</button>
+      <button type="button" id="b-indietro" class="tondo secondario" aria-label="Un frame indietro" title="Un frame indietro (←)">‹</button>
+      <button type="button" id="b-avanti" class="tondo secondario" aria-label="Un frame avanti" title="Un frame avanti (→)">›</button>
+      <input type="range" id="b-frame" min="0" max="0" value="0" aria-label="Frame">
+      <span class="barra-testo num" id="b-testo"></span>
+      <button type="button" id="b-fine" class="bottone-secondario" title="Ultimo frame (Fine)">Ultimo frame</button>
+    </div>
+    <div id="carico" class="carico" hidden>Carico la replica…</div>
+
+    <article class="scheda pannello" id="p-esplora">
+      <div class="riga-titolo"><h2>La molecola e il suo piano di Ramachandran</h2><p class="nota" id="n-serie"></p></div>
+      <div class="due-colonne">
+        <div class="vista-3d">
+          <canvas id="molecola" aria-label="Vista 3D del peptide: trascina per ruotare, rotella per ingrandire, tasto destro o Maiuscole per spostare"></canvas>
+          <p class="nota" id="legenda-colori"></p>
+          <p class="nota">Trascina per ruotare, rotella per ingrandire, tasto destro (o Maiuscole + trascina) per spostare, doppio clic per centrare.</p>
+        </div>
+        <div class="contenitore-grafico"><div id="g-rama" class="grafico"></div></div>
+      </div>
+    </article>
+
+    <article class="scheda pannello" id="p-tempo">
+      <div class="riga-titolo"><h2>Linea del tempo</h2><p class="nota">Clic sul grafico per saltare a quell'istante.</p></div>
+      <div class="contenitore-grafico"><div id="g-tempo" class="grafico"></div></div>
+    </article>
+
+    <article class="scheda pannello" id="p-energia">
+      <div class="riga-titolo"><h2>Energia libera dal vivo</h2><p class="nota" id="n-energia"></p></div>
+      <div class="due-colonne">
+        <div class="contenitore-grafico"><div id="g-superficie" class="grafico"></div></div>
+        <div class="contenitore-grafico"><div id="g-rg" class="grafico"></div></div>
+      </div>
+      <p class="nota">Stimate dai frame della replica, uno ogni ps, dall'inizio (primo ns compreso) fino
+        all'istante mostrato: crescono mentre la riproduzione va avanti. È energia libera, G = −k<sub>B</sub>T ln P
+        a 298&nbsp;K (k<sub>B</sub>T = <span id="v-kt"></span>&nbsp;kJ/mol), non energia potenziale. Nella
+        superficie i bin mai visitati e quelli sopra 20&nbsp;kJ/mol stanno sul tetto: le valli sono i bacini
+        visitati. Il punto è il frame mostrato.</p>
+      <p class="nota">R<sub>g</sub> dice quanto è compatto il peptide. La striscia sotto G(R<sub>g</sub>) mostra,
+        per ogni R<sub>g</sub>, quanti residui sono in αR nei frame delle quattro repliche (dopo il primo ns): a
+        sinistra l'elica, a destra il peptide disteso. Clic sul grafico: la molecola va al frame con quel
+        R<sub>g</sub> più vicino nel tempo. <span id="n-clic-rg"></span></p>
+    </article>
+
+    <article class="scheda pannello" id="p-stati">
+      <div class="riga-titolo">
+        <h2>Strutture per energia libera <button type="button" class="info" aria-expanded="false" aria-controls="info-stati" title="Come è fatta questa figura" aria-label="Informazioni sulle strutture per energia libera">i</button></h2>
+        <p class="nota">Come la fig. 2 di Granata et al. 2015. Clic su una struttura per vederla nella molecola.</p>
+      </div>
+      <div class="riquadro-info" id="info-stati" hidden></div>
+      <div id="stati" class="stati" aria-label="Strutture rappresentative degli stati, per fasce di energia libera"></div>
+      <p class="nota" id="n-stati"></p>
+    </article>
+
+    <article class="scheda pannello" id="p-mappa">
+      <div class="riga-titolo">
+        <h2>Diffusion map <button type="button" class="info" aria-expanded="false" aria-controls="info-mappa" title="Che cos'è e come si legge" aria-label="Informazioni sulla diffusion map">i</button></h2>
+        <p class="nota">Passa sopra un punto per i dettagli; clic per andare a quel frame.</p>
+      </div>
+      <div class="riquadro-info" id="info-mappa" hidden></div>
+      <div class="contenitore-grafico"><div id="g-dm" class="grafico"></div></div>
+      <p class="nota" id="n-mappa"></p>
+    </article>
+
+    <article class="scheda pannello" id="p-dmpiani">
+      <div class="riga-titolo">
+        <h2>Diffusion map sui piani di Ramachandran <button type="button" class="info" aria-expanded="false" aria-controls="info-dmpiani" title="Che cosa mostra e come si legge" aria-label="Informazioni sulla diffusion map sui piani di Ramachandran">i</button></h2>
+        <p class="nota">Posizione: gli angoli del residuo; colore: la coordinata del peptide. Clic su un punto per andare a quel frame.</p>
+      </div>
+      <div class="riquadro-info" id="info-dmpiani" hidden></div>
+      <div class="contenitore-grafico"><div id="g-dmpiani" class="grafico"></div></div>
+      <div class="tabella-dm" id="t-dmpiani"></div>
+      <p class="nota" id="n-dmpiani"></p>
+    </article>
+
+    <article class="scheda pannello" id="p-term">
+      <div class="riga-titolo">
+        <h2>Termalizzazione e protocollo <button type="button" class="info" aria-expanded="false" aria-controls="info-term" title="Come si legge" aria-label="Informazioni sulla termalizzazione">i</button></h2>
+        <p class="nota">Un clic su una fase per come è stata fatta; clic sulla produzione per andare a quell'istante.</p>
+      </div>
+      <div class="riquadro-info" id="info-term" hidden></div>
+      <div class="fasi" id="fasi" role="group" aria-label="Le fasi della simulazione: un clic apre lo specchietto"></div>
+      <div class="riquadro-info specchio" id="info-fase" hidden aria-live="polite"></div>
+      <div class="contenitore-grafico"><div id="g-term" class="grafico"></div></div>
+      <p class="nota" id="n-term"></p>
+    </article>
+  </section>
+
+  <!-- ================================================================ stato del frame -->
+  <aside class="lato lato-destro" aria-label="Stato del frame">
+    <article class="scheda">
+      <h3>Il frame mostrato</h3>
+      <div id="s-frame" aria-live="polite"></div>
+    </article>
+    <article class="scheda">
+      <h3 id="t-frazioni">Frazioni del residuo</h3>
+      <div id="s-frazioni"></div>
+    </article>
+    <article class="scheda" id="scheda-evento" hidden>
+      <h3 id="t-evento">Evento isolato</h3>
+      <div id="s-evento"></div>
+    </article>
+  </aside>
+</main>
+
+<footer class="piede" id="piede"></footer>
+</body>
+</html>

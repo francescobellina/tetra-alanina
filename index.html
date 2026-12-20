@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La tetra-alanina in acqua · Francesco Bellina</title>
+<meta name="description" content="Dinamica molecolare di Ace-(Ala)4-NMe in acqua esplicita con CHARMM36m e OpenMM: equilibrio, piani di Ramachandran, energia libera in funzione del raggio di girazione e diffusion maps, con un laboratorio interattivo.">
+<meta name="author" content="Francesco Bellina">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="stile.css?v=d3e7173235">
+<script src="sito.js?v=3cee663a27" defer></script>
+</head>
+<body>
+<a class="salta" href="#contenuto">Vai al testo</a>
+
+<header class="testata">
+  <div class="contenitore">
+    <p class="occhiello">Relazione · dinamica molecolare</p>
+    <h1>La tetra-alanina in acqua</h1>
+    <p class="sottotitolo">Equilibrio, energia libera e diffusion maps da quattro repliche di dinamica
+      molecolare in solvente esplicito</p>
+    <p class="firma"><strong>Francesco Bellina</strong> · dicembre 2026</p>
+    <ul class="vai-a">
+      <li><a class="primario" href="laboratorio/">Apri il laboratorio interattivo</a></li>
+      <li><a href="#conclusioni">Vai alle conclusioni</a></li>
+    </ul>
+  </div>
+</header>
+
+<section class="guida" aria-labelledby="t-guida">
+  <div class="contenitore">
+    <h2 id="t-guida" class="invisibile">Guida rapida</h2>
+    <ol class="passi">
+      <li><span class="numero">1</span><div><b>La relazione</b> segue l'ordine consegna, metodo, risultati
+        punto per punto, conclusioni; l'indice accompagna la lettura.</div></li>
+      <li><span class="numero">2</span><div><b>Il laboratorio interattivo</b> riproduce le quattro repliche
+        frame per frame: molecola in 3D, piani di Ramachandran, energia libera, diffusion maps.</div></li>
+      <li><span class="numero">3</span><div><b>Dalle figure al laboratorio.</b> Nelle conclusioni ogni
+        struttura si apre nel laboratorio, al suo frame, con un clic.</div></li>
+    </ol>
+  </div>
+</section>
+
+<div class="contenitore documento">
+  <nav class="indice" aria-label="Indice della relazione">
+    <details id="indice" open>
+      <summary>Indice</summary>
+<ol class="indice-lista">
+<li><a href="#consegna">1. La consegna</a>
+<ol>
+<li><a href="#scelte">1.1 Scelte di impostazione</a></li>
+</ol></li>
+<li><a href="#metodo">2. Metodo</a>
+</li>
+<li><a href="#risultati">3. Risultati</a>
+<ol>
+<li><a href="#equilibrio">3.1 Equilibrio: il sistema è termalizzato?</a></li>
+<li><a href="#ramachandran">3.2 I quattro piani di Ramachandran</a></li>
+<li><a href="#rg">3.3 Il potenziale di forza media in R<sub>g</sub></a></li>
+<li><a href="#diffusion">3.4 Diffusion maps</a></li>
+</ol></li>
+<li><a href="#laboratorio">4. Il laboratorio interattivo</a>
+</li>
+<li><a href="#conclusioni">5. Conclusioni</a>
+<ol>
+<li><a href="#distesa">5.1 Soprattutto distesa: entropia di configurazione</a></li>
+<li><a href="#collettiva">5.2 L'elica è uno stato collettivo</a></li>
+<li><a href="#lenta">5.3 Una sola direzione lenta</a></li>
+<li><a href="#orologi">5.4 Due orologi</a></li>
+<li><a href="#limiti">5.5 Limiti e passi successivi</a></li>
+</ol></li>
+<li><a href="#riferimenti">Riferimenti</a>
+</li></ol>
+    </details>
+  </nav>
+
+  <main id="contenuto" class="testo">
+    <section class="sommario" aria-labelledby="t-sommario">
+      <h2 id="t-sommario" class="invisibile">Sommario</h2>
+      <p><b>Sommario.</b> Ace-(Ala)<sub>4</sub>-NMe, una catena di quattro alanine fra un acetile e una
+        N-metilammide, è simulato in acqua esplicita con il force field CHARMM36m e il programma OpenMM:
+        quattro repliche valide da 31&nbsp;ns a 298&nbsp;K e 1&nbsp;bar, con il primo nanosecondo
+        scartato. La termodinamica è all'equilibrio (temperatura media 298,10–⁠298,14&nbsp;K, densità
+        1009,12–⁠1009,17&nbsp;kg/m³); le conformazioni compatte no: la frazione di frame con
+        R<sub>g</sub>&nbsp;&lt;&nbsp;0,38&nbsp;nm va dall'1,6 all'11,4&nbsp;% fra le repliche. Nei quattro
+        piani di Ramachandran la regione più popolata è PPII (44–⁠51&nbsp;%) e l'elica αR sta fra il 10 e il
+        20&nbsp;%; G(R<sub>g</sub>) ha il minimo a 0,4775&nbsp;nm e, sotto 0,39&nbsp;nm, un pianoro a
+        6–⁠7&nbsp;kJ/mol. Una diffusion map scritta e verificata su un caso con soluzione nota trova come
+        prima coordinata la compattazione in elica, la stessa direzione di PCA e TICA.</p>
+    </section>
+
+    <h2 id="consegna">1. La consegna</h2>
+    <p>Campionare con la dinamica molecolare, in solvente esplicito, la distribuzione di equilibrio della
+      tetra-alanina, e descriverla in quattro punti.</p>
+    <div class="scorre">
+      <table>
+        <thead><tr><th scope="col">Punto</th><th scope="col">Richiesta</th><th scope="col">Risultato atteso</th><th scope="col">Qui</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Equilibrio</td><td>traiettorie termalizzate da più repliche indipendenti, con una
+            verifica esplicita della convergenza</td><td><a href="#equilibrio">§&nbsp;3.1</a></td></tr>
+          <tr><td>2</td><td>Quattro piani di Ramachandran</td><td>l'energia libera
+            G(φ<sub>i</sub>,&nbsp;ψ<sub>i</sub>)&nbsp;=&nbsp;−k<sub>B</sub>T&nbsp;ln&nbsp;P(φ<sub>i</sub>,&nbsp;ψ<sub>i</sub>)
+            di ogni residuo</td><td><a href="#ramachandran">§&nbsp;3.2</a></td></tr>
+          <tr><td>3</td><td>Potenziale di forza media in R<sub>g</sub></td><td>G(R<sub>g</sub>)&nbsp;=&nbsp;−k<sub>B</sub>T&nbsp;ln&nbsp;P(R<sub>g</sub>)&nbsp;+&nbsp;cost.,
+            con le barre d'errore</td><td><a href="#rg">§&nbsp;3.3</a></td></tr>
+          <tr><td>4</td><td>Diffusion maps (facoltativo)</td><td>un'implementazione propria, verificata su un
+            caso con risposta nota, e la proiezione sulle prime due coordinate di diffusione non
+            banali</td><td><a href="#diffusion">§&nbsp;3.4</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="scelte">1.1 Scelte di impostazione</h3>
+    <ul>
+      <li><b>La molecola: Ace-(Ala)<sub>4</sub>-NMe.</b> φ<sub>i</sub> è la torsione
+        C<sub>i−1</sub>–N<sub>i</sub>–Cα<sub>i</sub>–C<sub>i</sub> e ψ<sub>i</sub> la torsione
+        N<sub>i</sub>–Cα<sub>i</sub>–C<sub>i</sub>–N<sub>i+1</sub> <a class="rif" href="#r-iupac">[1]</a>:
+        una coppia completa richiede un atomo prima e uno dopo il residuo. I capi acetile (ACE) e
+        N-metilammide (NME) li forniscono alla prima e all'ultima alanina, e sostituiscono le estremità
+        cariche con gruppi neutri. Il nome <i>alanine tetrapeptide</i> indica spesso Ace-(Ala)<sub>3</sub>-NMe,
+        che ha tre coppie <a class="rif" href="#r-bonati">[2]</a>: per quattro piani servono quattro alanine.
+        In tutto, 52 atomi.</li>
+      <li><b>Il solvente:</b> acqua TIP3P nella versione di CHARMM, molecola per molecola, in un cubo con 1,2&nbsp;nm fra il
+        peptide e il bordo; nessuno ione, perché il peptide è neutro.</li>
+      <li><b>Il force field: CHARMM36m</b> <span class="rif">[<a href="#r-best">3</a>, <a href="#r-huang">4</a>]</span>,
+        scelto prima di vedere i risultati. Il suo CMAP, una correzione tabulata in (φ,&nbsp;ψ) della catena
+        principale, è la parte che decide i piani di Ramachandran.</li>
+      <li><b>I programmi:</b> GROMACS 2026.1 prepara topologia, scatola e solvatazione; OpenMM 8.6.1
+        <a class="rif" href="#r-openmm">[5]</a> integra le equazioni del moto con la stessa topologia. Le
+        analisi usano MDTraj <a class="rif" href="#r-mdtraj">[6]</a> e funzioni proprie, ciascuna con un test
+        su un caso con risposta nota.</li>
+      <li><b>Termostato e barostato:</b> in produzione una catena di termostati di Nosé–Hoover, deterministica,
+        con il barostato Monte Carlo; nell'equilibrazione la dinamica di Langevin, che rilassa senza
+        oscillazioni.</li>
+    </ul>
+
+    <h2 id="metodo">2. Metodo</h2>
+    <div class="scorre">
+      <table class="tabella-chiave">
+        <tbody>
+          <tr><th scope="row">Sistema</th><td>7777 atomi: il peptide (52) e 2575 molecole d'acqua, in un cubo di
+            4,25&nbsp;nm di lato con condizioni periodiche</td></tr>
+          <tr><th scope="row">Interazioni</th><td>elettrostatica con PME, cutoff 1,2&nbsp;nm; Lennard-Jones con il
+            force-switch di GROMACS fra 1,0 e 1,2&nbsp;nm</td></tr>
+          <tr><th scope="row">Vincoli e passo</th><td>legami con l'idrogeno vincolati, acqua rigida; passo di
+            2&nbsp;fs</td></tr>
+          <tr><th scope="row">Minimizzazione</th><td>fino a una forza di 10&nbsp;kJ&nbsp;mol⁻¹&nbsp;nm⁻¹</td></tr>
+          <tr><th scope="row">NVT</th><td>100&nbsp;ps a 298&nbsp;K, Langevin (γ&nbsp;=&nbsp;1/ps), atomi pesanti del
+            peptide trattenuti</td></tr>
+          <tr><th scope="row">NPT</th><td>500&nbsp;ps, Langevin e barostato Monte Carlo a 1&nbsp;bar (un tentativo ogni
+            25 passi)</td></tr>
+          <tr><th scope="row">Produzione</th><td>31&nbsp;ns in NPT per replica: catena di 3 termostati di
+            Nosé–Hoover (1/ps) e barostato Monte Carlo; un frame del peptide ogni ps</td></tr>
+          <tr><th scope="row">Repliche</th><td>6 lanciate, 4 dalla struttura estesa e 2 dall'elica; valide le 4
+            dalla struttura estesa; analizzati 4&nbsp;×&nbsp;30&nbsp;ns, dopo il primo ns</td></tr>
+          <tr><th scope="row">Calcolo</th><td>OpenMM 8.6.1 su GPU (OpenCL, precisione singola), tre repliche alla
+            volta: 18&nbsp;h&nbsp;2&nbsp;min per l'intera produzione</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>Due controlli.</b> Nelle repliche partite dall'elica la minimizzazione con i vincoli
+      sui diedri ha ribaltato il legame peptidico fra Ala2 e Ala3, che resta <i>cis</i> per tutti i
+      31&nbsp;ns: è un altro isomero, quindi quelle due repliche sono escluse. Nelle quattro valide ω resta
+      entro 43° da 180°. Sulla stessa configurazione, il modello di OpenMM riproduce GROMACS: energie dei
+      singoli termini entro 6·10⁻⁴&nbsp;kJ/mol, forze entro 6,5·10⁻⁶ in valore relativo; resta uno scarto
+      dell'energia totale di −1,05&nbsp;kJ/mol (circa 10⁻⁵ relativo), che non tocca la dinamica.</p>
+    <p><b>Analisi.</b> Si usano i frame dopo il primo ns di ogni replica. Le medie hanno l'errore dalla
+      dispersione fra le quattro repliche (deviazione standard divisa per √4) o, dentro una replica, dal
+      tempo di autocorrelazione; le regioni αR, β e PPII sono i rettangoli di Graf et al.
+      <a class="rif" href="#r-graf">[7]</a>.</p>
+
+    <h2 id="risultati">3. Risultati</h2>
+
+    <h3 id="equilibrio">3.1 Equilibrio: il sistema è termalizzato?</h3>
+    <p>La risposta dipende dalla grandezza, perché grandezze diverse si equilibrano su tempi diversi.</p>
+    <ul class="verdetti">
+      <li><span class="verdetto si">Sì</span><div><b>Termodinamica.</b> Nell'NVT la temperatura passa da
+        230–⁠237&nbsp;K al primo ps a 288–⁠300&nbsp;K in 5&nbsp;ps; nell'NPT la densità va da 1012,1 a
+        1008–⁠1010&nbsp;kg/m³ entro 100&nbsp;ps. In produzione, dopo il primo ns, la temperatura media di ogni
+        replica è 298,10–⁠298,14&nbsp;K, la densità 1009,12–⁠1009,17&nbsp;kg/m³ e la pressione media fra
+        −7,4&nbsp;±&nbsp;6,3 e +10,2&nbsp;±&nbsp;3,6&nbsp;bar, compatibile con 1&nbsp;bar, mentre quella
+        istantanea di un sistema così piccolo oscilla di centinaia di bar.</div></li>
+      <li><span class="verdetto limite">Al limite</span><div><b>Popolazioni dei bacini.</b> Il tempo di
+        autocorrelazione dell'indicatore «residuo in αR» va da 55 a 642&nbsp;ps, molto meno dei 30&nbsp;ns di
+        ogni replica; ma la frazione in αR cambia fra le repliche più di quanto dicano i loro errori (per
+        Ala2 da 0,036 a 0,211) e, per blocchi di 5&nbsp;ns, da 0,045 a 0,373. Le medie sulle quattro repliche
+        hanno un errore da 0,015 a 0,038.</div></li>
+      <li><span class="verdetto no">No</span><div><b>Zona compatta (R<sub>g</sub>&nbsp;&lt;&nbsp;0,38&nbsp;nm).</b>
+        La sua frazione va da 0,016 a 0,114 fra le repliche e da 0 a 0,34 fra blocchi di 5&nbsp;ns: dipende da
+        pochi episodi lunghi di elica completa, quasi tutti in rep01 e rep04. È dichiarata non convergente e
+        ombreggiata in tutte le figure.</div></li>
+    </ul>
+    <figure>
+      <img src="figure/pr1-rg-serie-pmf.png?v=0c8d6b5c79" width="2130" height="1290" loading="lazy" decoding="async" alt="Raggio di girazione nel tempo per le quattro repliche e, a destra, G(Rg) di ciascuna confrontata con la media">
+      <figcaption>R<sub>g</sub> nel tempo per le quattro repliche, un frame per ps (in grigio il primo ns,
+        scartato, e la zona compatta) e, a destra, G(R<sub>g</sub>) di ciascuna replica contro la media delle
+        quattro. La zona compatta pesa l'11,4&nbsp;% del tempo in rep04 e l'1,6&nbsp;% in rep02.</figcaption>
+    </figure>
+
+    <h3 id="ramachandran">3.2 I quattro piani di Ramachandran</h3>
+    <p>Per ogni alanina G(φ,&nbsp;ψ)&nbsp;=&nbsp;−k<sub>B</sub>T&nbsp;ln&nbsp;P(φ,&nbsp;ψ)&nbsp;+&nbsp;cost., con P
+      dall'istogramma dei frame delle quattro repliche (bin di 10°) e il minimo a zero; k<sub>B</sub>T&nbsp;=&nbsp;2,48&nbsp;kJ/mol
+      a 298&nbsp;K. I bin mai visitati restano bianchi: lì G non è definita e non si estrapola.</p>
+    <figure>
+      <img src="figure/paper-ramachandran.png?v=b08749fa7b" width="2130" height="615" loading="lazy" decoding="async" alt="Energia libera nei quattro piani di Ramachandran, Ala1–Ala4, con le regioni di Graf">
+      <figcaption>G(φ<sub>i</sub>,&nbsp;ψ<sub>i</sub>) dei quattro residui, con i rettangoli di Graf et al.
+        <a class="rif" href="#r-graf">[7]</a>: αR in basso, β e PPII in alto. Più scuro, più popolato.</figcaption>
+    </figure>
+    <div class="scorre">
+      <table class="numeri">
+        <caption>Frazione dei frame per regione, media sulle quattro repliche ± errore</caption>
+        <thead><tr><th scope="col">Residuo</th><th scope="col">αR</th><th scope="col">β</th><th scope="col">PPII</th><th scope="col">altro</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Ala1</th><td>0,197 ± 0,018</td><td>0,122 ± 0,006</td><td>0,435 ± 0,020</td><td>0,245 ± 0,013</td></tr>
+          <tr><th scope="row">Ala2</th><td>0,145 ± 0,038</td><td>0,138 ± 0,011</td><td>0,489 ± 0,032</td><td>0,229 ± 0,012</td></tr>
+          <tr><th scope="row">Ala3</th><td>0,141 ± 0,027</td><td>0,128 ± 0,002</td><td>0,508 ± 0,033</td><td>0,223 ± 0,011</td></tr>
+          <tr><th scope="row">Ala4</th><td>0,100 ± 0,015</td><td>0,142 ± 0,007</td><td>0,500 ± 0,028</td><td>0,258 ± 0,030</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>Tre bacini: quello esteso in alto (β e PPII, ψ attorno a 140°), l'elica destra αR (φ&nbsp;&lt;&nbsp;0,
+        ψ&nbsp;&lt;&nbsp;0) e, molto meno popolata, la zona a φ&nbsp;&gt;&nbsp;0.</li>
+      <li>Nella fascia estesa domina PPII, dal 43,5 al 50,8&nbsp;% dei frame secondo il residuo, contro il
+        12–⁠14&nbsp;% di β; αR va dal 10&nbsp;% di Ala4 al 20&nbsp;% di Ala1.</li>
+      <li>Fra αR e i bacini estesi ΔG va da +2,6 (Ala1) a +4,6&nbsp;kJ/mol (Ala4), cioè 1–⁠2&nbsp;k<sub>B</sub>T;
+        da una replica all'altra cambia fino a 5&nbsp;kJ/mol per Ala2 (da +2,45 a +7,51).</li>
+      <li>La zona a φ&nbsp;&gt;&nbsp;0 è rara: i frame con almeno un residuo lì sono l'11&nbsp;%, in poche visite
+        lunghe.</li>
+      <li>Circa un quarto dei frame sta fuori dai rettangoli, sui bordi fra le regioni («altro»).</li>
+      <li>Per la trialanina Graf et al. <a class="rif" href="#r-graf">[7]</a> ricavano dagli accoppiamenti J
+        circa il 90&nbsp;% di PPII, il 10&nbsp;% di β e niente αR. Con regioni che lasciano fuori i bordi il
+        confronto è solo qualitativo, ma αR al 10–⁠20&nbsp;% indica che CHARMM36m qui popola l'elica più di
+        quanto suggerisca l'esperimento.</li>
+    </ul>
+
+    <h3 id="rg">3.3 Il potenziale di forza media in R<sub>g</sub></h3>
+    <p>G(R<sub>g</sub>)&nbsp;=&nbsp;−k<sub>B</sub>T&nbsp;ln&nbsp;P(R<sub>g</sub>)&nbsp;+&nbsp;cost., con R<sub>g</sub>
+      dei 52 atomi pesati con le masse, bin di 0,005&nbsp;nm ed errore dalla dispersione fra le repliche. È
+      un'energia libera, non un'energia: P(R<sub>g</sub>) somma tutte le configurazioni con quel raggio
+      (diedri, catene laterali, acqua), quindi G contiene l'entropia; in NPT è un'energia di Gibbs, definita
+      a meno di una costante.</p>
+    <figure>
+      <img src="figure/pr1-pmf-rg.png?v=97d725886b" width="1500" height="960" loading="lazy" decoding="async" alt="G(Rg) con le barre d'errore, il minimo a 0,4775 nm e il pianoro sotto 0,39 nm">
+      <figcaption>G(R<sub>g</sub>) delle quattro repliche dopo il primo ns, bin di 0,005&nbsp;nm, barre ±σ
+        dalla dispersione fra le repliche. In grigio la zona compatta, non convergente; marcatori vuoti: bin
+        non visitati da tutte le repliche.</figcaption>
+    </figure>
+    <ul>
+      <li><b>Minimo</b> a 0,4775&nbsp;nm, con un errore di 0,10–⁠0,25&nbsp;kJ/mol: le conformazioni senza residui
+        in αR, vicine a PPII.</li>
+      <li><b>Spalla</b> a 1,5–⁠1,7&nbsp;kJ/mol fra 0,445 e 0,46&nbsp;nm: un residuo in αR.</li>
+      <li><b>Pianoro</b> a 6–⁠7&nbsp;kJ/mol sotto 0,39&nbsp;nm, con errori di 0,4–⁠1,5&nbsp;kJ/mol: le conformazioni
+        compatte, con tre o quattro residui in elica, fra 11 e 17 volte meno probabili del minimo.</li>
+      <li>Con bin di 0,0025 o 0,01&nbsp;nm la curva si sposta al più di 0,73&nbsp;kJ/mol. La forma del pianoro è
+        quella di questa produzione, non un valore di equilibrio: la zona compatta non è convergente.</li>
+    </ul>
+
+    <h3 id="diffusion">3.4 Diffusion maps</h3>
+    <p><b>Il metodo.</b> Fra le configurazioni si costruisce il nucleo gaussiano
+      k<sub>ε</sub>(x,&nbsp;y)&nbsp;=&nbsp;exp(−|x&nbsp;−&nbsp;y|²/4ε), lo si normalizza con α&nbsp;=&nbsp;½ per togliere
+      l'effetto della densità dei punti e se ne ricava una matrice di Markov M sui dati
+      <a class="rif" href="#r-coifman">[8]</a>. Con α&nbsp;=&nbsp;½ e punti distribuiti secondo Boltzmann,
+      (M&nbsp;−&nbsp;I)/ε approssima il generatore della diffusione sovrasmorzata nel potenziale di forza media
+      <a class="rif" href="#r-nadler">[9]</a>: i primi autovettori destri non banali di M, le coordinate di
+      diffusione DC<sub>1</sub>, DC<sub>2</sub>, …, sono le direzioni lente. Il metodo usa solo le
+      configurazioni, non il loro ordine nel tempo.</p>
+    <p><b>La verifica.</b> Prima di usarla sui dati, l'implementazione è provata su un caso con risposta
+      esatta: punti equispaziati sul cerchio di raggio 1. Lì la densità è costante, l'operatore limite è
+      d²/dθ², le sue autofunzioni sono cos&nbsp;mθ e sin&nbsp;mθ e gli autovalori m², ciascuno doppio. La mappa
+      deve quindi ritrovare il cerchio nelle prime due coordinate e gli autovalori 1, 1, 4, 4, 9, 9.</p>
+    <figure>
+      <img src="figure/dm-cerchio.png?v=5803a44554" width="2130" height="615" loading="lazy" decoding="async" alt="Verifica sul cerchio: le prime due coordinate ridisegnano il cerchio, sono due coseni sfasati di 90 gradi, e i primi sei autovalori coincidono con 1, 1, 4, 4, 9, 9">
+      <figcaption><b>La verifica sul cerchio</b> (1000 punti, ε&nbsp;=&nbsp;10⁻³, α&nbsp;=&nbsp;½). <b>(a)</b> Le prime due
+        coordinate, colorate con l'angolo θ di ogni punto, ridisegnano il cerchio, nell'ordine giusto e con
+        raggio √2, perché ogni coordinata è normalizzata a media dei quadrati 1. <b>(b)</b> In funzione di θ
+        sono due onde √2&nbsp;cos(θ&nbsp;−&nbsp;θ<sub>0</sub>) sfasate di 90°: i punti della mappa stanno sulle linee entro
+        2·10⁻¹⁴. La fase θ<sub>0</sub> è arbitraria, perché seno e coseno hanno lo stesso autovalore.
+        <b>(c)</b> I primi sei autovalori λ&nbsp;=&nbsp;(1&nbsp;−&nbsp;μ)/ε (pallini) e quelli esatti m² (crocette):
+        1,0005; 3,9959; 8,9683, ciascuno due volte. Gli scarti (+0,05&nbsp;%, −0,10&nbsp;%, −0,35&nbsp;%) sono
+        quelli attesi con ε finito, salvo al più 3·10⁻⁴ dovuti al taglio del nucleo.</figcaption>
+    </figure>
+    <p><b>La mappa.</b> Gli ingressi sono coseno e seno degli 8 diedri (16 numeri). Con tutti i frame la
+      seconda coordinata è una rara escursione a φ&nbsp;&gt;&nbsp;0, concentrata su pochi punti di una
+      replica: la mappa usa quindi i frame con tutti e quattro i φ&nbsp;&lt;&nbsp;0, 9702 punti (uno ogni 11
+      di quei frame), con ε&nbsp;=&nbsp;0,3.</p>
+    <figure>
+      <img src="figure/paper-diffusion-map.png?v=b1127b1bed" width="2130" height="675" loading="lazy" decoding="async" alt="La diffusion map di PR1 sulle prime due coordinate, colorata per Rg, residui in αR e regione di Ala1">
+      <figcaption>La mappa sulle prime due coordinate, 9702 punti, colorata per (a) R<sub>g</sub>, (b) numero di
+        residui in αR, (c) regione di Ala1.</figcaption>
+    </figure>
+    <ul>
+      <li><b>DC<sub>1</sub> è la compattazione in elica:</b> |r|&nbsp;=&nbsp;0,77 con il numero di residui in αR e
+        0,76 con R<sub>g</sub>. Resta la stessa con tutti i frame, togliendo una replica alla volta, cambiando α
+        e con la distanza RMSD della catena principale al posto dei diedri.</li>
+      <li><b>DC<sub>2</sub> è soprattutto lo stato di Ala1</b> (|r|&nbsp;=&nbsp;0,69 con ψ<sub>1</sub>), ma dipende
+        dalla metrica: con la distanza RMSD non torna.</li>
+      <li><b>La stessa direzione di PCA e TICA.</b> Sugli stessi ingressi DC<sub>1</sub> correla 0,77 con
+        PC<sub>1</sub> e 0,74 con tIC<sub>1</sub>; TICA, che usa il tempo, dà un tempo implicito di circa
+        0,74&nbsp;ns a τ&nbsp;=&nbsp;50&nbsp;ps, una stima per difetto.</li>
+      <li>Gli autovalori λ dipendono da ε e non sono tassi: le diffusion maps danno coordinate, non tempi.</li>
+    </ul>
+    <figure>
+      <img src="figure/pr1-tica-pca-dm.png?v=10020c04c5" width="2600" height="800" loading="lazy" decoding="async" alt="DC1, tIC1 e PC1 contro Rg, colorati per residui in αR">
+      <figcaption>DC<sub>1</sub>, tIC<sub>1</sub> e PC<sub>1</sub> contro R<sub>g</sub> sugli stessi 9702 punti:
+        le tre coordinate seguono la compattazione, ma DC<sub>1</sub> separa nettamente le eliche più compatte.</figcaption>
+    </figure>
+    <figure class="stretta">
+      <img src="figure/paper-ramachandran-dc.png?v=5316dd91c5" width="1020" height="1065" loading="lazy" decoding="async" alt="Piani di Ramachandran di Ala2 colorato per DC1 e di Ala1 colorato per DC2, con le mediane per regione">
+      <figcaption><b>Le coordinate di diffusione sui piani di Ramachandran.</b> Ogni punto è un frame: la
+        posizione è (φ,&nbsp;ψ) di un solo residuo, il colore una coordinata calcolata su tutti gli otto diedri;
+        le linee grigie racchiudono le zone più dense. <b>(a)</b> Ala2 colorato per DC<sub>1</sub>. Nei bacini
+        estesi DC<sub>1</sub> è bassa e uniforme (mediana −0,30 in β, −0,40 in PPII); nel bacino αR va da
+        valori bassi a valori alti (mediana 0,36). Con gli stessi angoli di Ala2, DC<sub>1</sub> cambia secondo
+        che cosa fanno gli altri residui: è una coordinata globale, la compattazione dell'intero peptide.
+        <b>(b)</b> Ala1 colorato per DC<sub>2</sub>. Il bacino αR di Ala1 è chiaro (mediana 1,22), quelli estesi
+        scuri (−0,41 e −0,44): DC<sub>2</sub> dice soprattutto in che stato è il primo residuo. Nel laboratorio
+        interattivo gli stessi punti stanno su tutti e quattro i piani, con DC<sub>1</sub> o DC<sub>2</sub>, e un
+        clic porta al frame.</figcaption>
+    </figure>
+
+    <h2 id="laboratorio">4. Il laboratorio interattivo</h2>
+    <div class="affiancate laboratorio">
+      <a class="anteprima" href="laboratorio/"><img src="immagini/laboratorio.webp?v=f71705de32" width="1200" height="750" loading="lazy" decoding="async" alt="Il laboratorio interattivo: la guida in alto, i comandi a sinistra, la molecola in 3D e il piano di Ramachandran al centro, lo stato del frame a destra"></a>
+      <div>
+        <p>Le quattro repliche valide riprodotte frame per frame, nel browser, senza installare niente. Qui non
+          si simula: si esplorano le traiettorie già calcolate.</p>
+        <ul>
+          <li>in alto, una guida a schede: i comandi e che cosa guardare;</li>
+          <li>la molecola in 3D e il suo piano di Ramachandran, con la scia;</li>
+          <li>l'energia libera G(φ,&nbsp;ψ) e G(R<sub>g</sub>) che si costruisce mentre la replica scorre;</li>
+          <li>le strutture per energia libera, gli eventi rari, la termalizzazione con il protocollo;</li>
+          <li>la diffusion map e gli stessi punti sui quattro piani di Ramachandran, colorati per
+            DC<sub>1</sub> o DC<sub>2</sub>; un clic su un punto porta al suo frame.</li>
+        </ul>
+        <p class="nota">All'apertura carica i dati della replica scelta: bastano pochi secondi.</p>
+        <p><a class="bottone" href="laboratorio/">Apri il laboratorio interattivo</a></p>
+      </div>
+    </div>
+
+    <h2 id="conclusioni">5. Conclusioni</h2>
+    <p>Le quattro richieste hanno una risposta (§&nbsp;3), ma il risultato più utile è il quadro che le tiene
+      insieme: come si comporta in acqua una catena di quattro alanine, e perché simularla è facile per
+      certe grandezze e difficile per altre. Nelle due figure ogni struttura si apre nel laboratorio, al suo
+      frame.</p>
+
+    <h3 id="distesa">5.1 Soprattutto distesa: entropia di configurazione</h3>
+    <p>In tutti e quattro i piani il bacino più popolato è PPII, e il minimo di G(R<sub>g</sub>) è il peptide
+      disteso. Per capire perché conviene contare gli stati. Uno stato s è la regione di ciascuno dei quattro
+      residui (αR, β, PPII o altro): 4⁴&nbsp;=&nbsp;256 stati, tutti visitati, ognuno con la sua energia libera
+      G<sub>s</sub>&nbsp;=&nbsp;−k<sub>B</sub>T&nbsp;ln&nbsp;P<sub>s</sub>, che contiene già tutto il resto (catene laterali,
+      acqua). Un insieme di stati A, per esempio «nessun residuo in αR», ha per probabilità la somma delle
+      loro, quindi</p>
+    <p class="formula">G<sub>A</sub> = −k<sub>B</sub>T ln Σ<sub>s∈A</sub> e<sup>−G<sub>s</sub>/k<sub>B</sub>T</sup>
+      = G<sub>min</sub> − k<sub>B</sub>T ln N<sub>eff</sub>,</p>
+    <p>dove G<sub>min</sub> è il suo stato più probabile e N<sub>eff</sub>&nbsp;=&nbsp;P<sub>A</sub>/P<sub>max</sub>&nbsp;≥&nbsp;1 il
+      numero efficace di stati che contano. Il termine −k<sub>B</sub>T&nbsp;ln&nbsp;N<sub>eff</sub> è un'entropia di
+      configurazione, l'analogo di S&nbsp;=&nbsp;k<sub>B</sub>&nbsp;ln&nbsp;Ω per stati equiprobabili.</p>
+    <p>Lo stato più probabile, tutti e quattro in PPII, ha il 6,7&nbsp;% del tempo; l'elica intera, tutti e
+      quattro in αR, l'1,4&nbsp;%: fra i due ci sono solo 3,9&nbsp;±&nbsp;1,5&nbsp;kJ/mol. Ma gli 81 stati senza residui
+      in αR raccolgono insieme il 56,5&nbsp;% del tempo: N<sub>eff</sub>&nbsp;≈&nbsp;8,4, e l'insieme scende di
+      k<sub>B</sub>T&nbsp;ln&nbsp;8,4&nbsp;≈&nbsp;5,3&nbsp;kJ/mol sotto il suo stato migliore. L'elica intera è uno stato solo e
+      non guadagna nulla: fra lei e l'insieme disteso ΔG&nbsp;≈&nbsp;9,2&nbsp;kJ/mol, circa 3,7&nbsp;k<sub>B</sub>T, di cui
+      più della metà è entropia di configurazione. Lo stesso vale lungo R<sub>g</sub>: G(R<sub>g</sub>) somma
+      tutti gli stati con quel raggio, e i raggi del peptide disteso ne raccolgono moltissimi. (La popolazione
+      dell'elica viene dalla zona compatta, che non è convergente: il suo errore è sottostimato.)</p>
+    <figure class="interattiva">
+      <div class="figura-cliccabile">
+        <img src="figure/paper-strutture-regioni.png?v=05864a5ff6" width="2100" height="1680" loading="lazy" decoding="async" alt="Le tre forme αR, β e PPII, i loro angoli sui piani di Ramachandran e la loro posizione su G(Rg)">
+        <a class="punto-caldo" style="left:9.5%;top:9%;width:19.1%;height:15%" title="Apri nel laboratorio: αR: elica destra, rep04, t = 2325 ps" href="laboratorio/#replica=rep04&amp;t=2325&amp;nome=%CE%B1R%3A%20elica%20destra" aria-label="Apri nel laboratorio l'elica destra αR: rep04, t = 2325 ps"></a>
+        <a class="punto-caldo" style="left:40.5%;top:9%;width:24.3%;height:15%" title="Apri nel laboratorio: β: filamento esteso, rep02, t = 23 931 ps" href="laboratorio/#replica=rep02&amp;t=23931&amp;nome=%CE%B2%3A%20filamento%20esteso" aria-label="Apri nel laboratorio il filamento esteso β: rep02, t = 23 931 ps"></a>
+        <a class="punto-caldo" style="left:74.8%;top:9%;width:22.3%;height:15%" title="Apri nel laboratorio: PPII: poliprolina II, rep01, t = 25 713 ps" href="laboratorio/#replica=rep01&amp;t=25713&amp;nome=PPII%3A%20poliprolina%20II" aria-label="Apri nel laboratorio la poliprolina II: rep01, t = 25 713 ps"></a>
+      </div>
+      <div class="apri"><span>Apri nel laboratorio, al frame:</span><ul><li><a href="laboratorio/#replica=rep04&amp;t=2325&amp;nome=%CE%B1R%3A%20elica%20destra">αR · rep04, 2325&nbsp;ps</a></li><li><a href="laboratorio/#replica=rep02&amp;t=23931&amp;nome=%CE%B2%3A%20filamento%20esteso">β · rep02, 23&nbsp;931&nbsp;ps</a></li><li><a href="laboratorio/#replica=rep01&amp;t=25713&amp;nome=PPII%3A%20poliprolina%20II">PPII · rep01, 25&nbsp;713&nbsp;ps</a></li></ul></div>
+      <figcaption><b>Come sono fatte αR, β e PPII.</b> Per ogni regione la struttura con tutti e quattro i
+        residui in quella regione (il frame più vicino alla media dei diedri dello stato), alla stessa scala;
+        il tubo segue la catena principale. <b>αR</b>: la catena si avvolge e due legami idrogeno
+        i&nbsp;→&nbsp;i+4 (tratteggiati) chiudono il giro. <b>β</b>: tesa a zig-zag (φ vicino a −120°), la forma
+        più lunga. <b>PPII</b>: distesa ma un po' più corta (φ vicino a −65°). Al centro i quattro (φ,&nbsp;ψ)
+        della struttura; le percentuali sono il tempo in quello stato preciso. In basso G(R<sub>g</sub>): la
+        barra copre gli R<sub>g</sub> dello stato dal 5° al 95° percentile, la freccia scende al suo
+        R<sub>g</sub> medio.</figcaption>
+    </figure>
+    <p class="chiave"><b>R<sub>g</sub> separa l'elica dalle forme distese, non β da PPII.</b> G a un dato
+      R<sub>g</sub> conta tutte le conformazioni con quel raggio: fra i frame nell'intervallo dell'elica intera
+      il 48&nbsp;% è l'elica intera, in quello di β solo lo 0,18&nbsp;% è tutto in β, in quello di PPII il
+      16&nbsp;% è tutto in PPII. Per distinguere β da PPII servono i piani di Ramachandran.</p>
+
+    <h3 id="collettiva">5.2 L'elica è uno stato collettivo</h3>
+    <p>Se ogni residuo scegliesse la sua regione da solo, l'elica intera avrebbe la probabilità del prodotto
+      delle quattro frazioni in αR, circa lo 0,04&nbsp;%. In rep01 e rep04 occupa invece il 2–⁠3&nbsp;% del tempo,
+      più di 50 volte tanto, mentre in rep02 e rep03 non compare quasi mai. Si forma di rado, ma quando si
+      forma dura: nell'82&nbsp;% dei frame con l'elica intera ci sono i legami idrogeno i&nbsp;→&nbsp;i+4 che la
+      chiudono, che con due residui o meno in αR non compaiono quasi mai (al più l'1&nbsp;% dei frame). È la
+      firma di uno stato metastabile: per entrarci servono quattro residui allineati insieme, e una volta
+      dentro i legami idrogeno lo trattengono. È un'interpretazione coerente con i dati, non una misura:
+      energia ed entropia non sono state separate.</p>
+
+    <h3 id="lenta">5.3 Una sola direzione lenta</h3>
+    <p>Le diffusion maps non usano il tempo, eppure come prima coordinata trovano la stessa direzione di TICA,
+      che lo usa, e della PCA: la compattazione in elica. Con α&nbsp;=&nbsp;½ la passeggiata sui dati imita la
+      diffusione nel paesaggio dell'energia libera, e il suo modo più lento è uscire dal gruppo delle eliche,
+      il candidato stato metastabile. I cambi di regione di un solo residuo sono più rapidi (in TICA la seconda
+      coordinata, lo stato di Ala3, ha un tempo di circa 0,45&nbsp;ns contro 0,74) e compaiono solo nelle
+      coordinate successive, come DC<sub>2</sub> per Ala1.</p>
+    <figure class="interattiva">
+      <div class="figura-cliccabile">
+        <img src="figure/paper-viaggio-dc1.png?v=191ce06644" width="2100" height="1470" loading="lazy" decoding="async" alt="Cinque configurazioni lungo DC1, dalla catena distesa all'elica intera, e la loro posizione sulla mappa DC1–DC2">
+        <a class="punto-caldo" style="left:7.6%;top:12%;width:15.7%;height:19%" title="Apri nel laboratorio: Tappa 1: rep04, t = 5254 ps" href="laboratorio/#replica=rep04&amp;t=5254&amp;nome=Tappa%201%20lungo%20DC%E2%82%81%3A%20catena%20distesa" aria-label="Apri nel laboratorio la tappa 1: rep04, t = 5254 ps"></a>
+        <a class="punto-caldo" style="left:24.1%;top:12%;width:15.7%;height:19%" title="Apri nel laboratorio: Tappa 2: rep03, t = 8791 ps" href="laboratorio/#replica=rep03&amp;t=8791&amp;nome=Tappa%202%20lungo%20DC%E2%82%81" aria-label="Apri nel laboratorio la tappa 2: rep03, t = 8791 ps"></a>
+        <a class="punto-caldo" style="left:42.2%;top:12%;width:15.7%;height:19%" title="Apri nel laboratorio: Tappa 3: rep04, t = 2642 ps" href="laboratorio/#replica=rep04&amp;t=2642&amp;nome=Tappa%203%20lungo%20DC%E2%82%81" aria-label="Apri nel laboratorio la tappa 3: rep04, t = 2642 ps"></a>
+        <a class="punto-caldo" style="left:58%;top:12%;width:15.7%;height:19%" title="Apri nel laboratorio: Tappa 4: rep04, t = 2409 ps" href="laboratorio/#replica=rep04&amp;t=2409&amp;nome=Tappa%204%20lungo%20DC%E2%82%81" aria-label="Apri nel laboratorio la tappa 4: rep04, t = 2409 ps"></a>
+        <a class="punto-caldo" style="left:74.5%;top:12%;width:15.7%;height:19%" title="Apri nel laboratorio: Tappa 5: rep01, t = 21 291 ps" href="laboratorio/#replica=rep01&amp;t=21291&amp;nome=Tappa%205%20lungo%20DC%E2%82%81%3A%20elica%20intera" aria-label="Apri nel laboratorio la tappa 5: rep01, t = 21 291 ps"></a>
+      </div>
+      <div class="apri"><span>Apri nel laboratorio, al frame:</span><ul><li><a href="laboratorio/#replica=rep04&amp;t=5254&amp;nome=Tappa%201%20lungo%20DC%E2%82%81%3A%20catena%20distesa">1 · rep04, 5254&nbsp;ps</a></li><li><a href="laboratorio/#replica=rep03&amp;t=8791&amp;nome=Tappa%202%20lungo%20DC%E2%82%81">2 · rep03, 8791&nbsp;ps</a></li><li><a href="laboratorio/#replica=rep04&amp;t=2642&amp;nome=Tappa%203%20lungo%20DC%E2%82%81">3 · rep04, 2642&nbsp;ps</a></li><li><a href="laboratorio/#replica=rep04&amp;t=2409&amp;nome=Tappa%204%20lungo%20DC%E2%82%81">4 · rep04, 2409&nbsp;ps</a></li><li><a href="laboratorio/#replica=rep01&amp;t=21291&amp;nome=Tappa%205%20lungo%20DC%E2%82%81%3A%20elica%20intera">5 · rep01, 21&nbsp;291&nbsp;ps</a></li></ul></div>
+      <figcaption><b>Un viaggio lungo DC<sub>1</sub>.</b> L'intervallo di DC<sub>1</sub> fra i percentili 0,5 e
+        99,5 è diviso in cinque tratti uguali (tratteggio); per ciascuno, in alto, la configurazione più vicina
+        alla media dei diedri dei suoi punti, alla stessa scala, con il tubo colorato per numero di residui in
+        αR. Verso destra il peptide si chiude: da 0 a 4 residui in αR (medie per tratto da 0,47 a 3,17),
+        R<sub>g</sub> da 0,476 a 0,343&nbsp;nm.</figcaption>
+    </figure>
+    <p class="chiave"><b>La mappa non è uniforme.</b> Il 93&nbsp;% dei punti sta nel primo tratto (9037 su 9702),
+      il quarto ne ha solo 4: i gruppi separati da vuoti sono i candidati stati metastabili, in cui la
+      passeggiata sui dati entra e da cui esce di rado. Il gruppo a destra, l'elica intera, viene quasi solo da
+      rep01 e rep04: la direzione di DC<sub>1</sub> è solida, il peso del suo estremo no.</p>
+
+    <h3 id="orologi">5.4 Due orologi</h3>
+    <p>La temperatura si assesta in pochi picosecondi e la densità in 100&nbsp;ps: sono medie su migliaia di
+      molecole d'acqua che si scambiano energia a ogni urto. La forma del peptide cambia invece per eventi
+      collettivi, e l'elica si forma e si disfa su tempi dell'ordine del nanosecondo, confrontabili con la
+      durata delle repliche. Con un tempo di autocorrelazione di 642&nbsp;ps, i 30&nbsp;001 frame di una replica
+      valgono circa 23 campioni indipendenti. Per questo la termodinamica è all'equilibrio e la zona compatta
+      no: non è un difetto della simulazione, è la statistica di un evento raro, che migliora solo vedendone
+      di più.</p>
+
+    <h3 id="limiti">5.5 Limiti e passi successivi</h3>
+    <ul>
+      <li><b>La zona compatta non è convergente</b> e le popolazioni dei bacini sono al limite (αR di Ala2:
+        0,145&nbsp;±&nbsp;0,038, fra 0,036 e 0,211 nelle singole repliche).</li>
+      <li><b>Mancano le repliche partite dall'elica:</b> le due lanciate avevano un legame cis, quindi non c'è
+        il controllo che le popolazioni siano le stesse partendo dai due lati.</li>
+      <li><b>Il force field conta:</b> l'equilibrio fra elica e regioni estese lo decide in gran parte il CMAP,
+        che in CHARMM36 è stato ritarato su peptidi poco strutturati <a class="rif" href="#r-best">[3]</a>. Un
+        secondo force field sulle stesse grandezze sarebbe il controllo più istruttivo.</li>
+      <li><b>Diffusion maps:</b> la seconda coordinata cambia con la metrica, e la scelta di ε e della seconda
+        coordinata ha richiesto un ripiego rispetto alle regole fissate prima di vedere i risultati.</li>
+      <li><b>Passi successivi:</b> molte più formazioni e rotture dell'elica, con repliche partite dall'elica
+        (con la procedura corretta), simulazioni più lunghe o un campionamento con bias; poi il committor, per
+        dire se DC<sub>1</sub> è davvero la coordinata di reazione della chiusura in elica
+        <a class="rif" href="#r-trstanova">[10]</a>.</li>
+    </ul>
+
+    <h2 id="riferimenti">Riferimenti</h2>
+    <ol class="riferimenti">
+      <li id="r-iupac">IUPAC-IUB Commission on Biochemical Nomenclature, «Abbreviations and symbols for the
+        description of the conformation of polypeptide chains», <i>Pure Appl. Chem.</i> <b>40</b>, 291–⁠308
+        (1974). <a href="https://doi.org/10.1351/pac197440030291">doi:10.1351/pac197440030291</a></li>
+      <li id="r-bonati">L. Bonati, Y.-Y. Zhang, M. Parrinello, «Neural networks-based variationally enhanced
+        sampling», <i>PNAS</i> <b>116</b>, 17641–⁠17647 (2019).
+        <a href="https://doi.org/10.1073/pnas.1907975116">doi:10.1073/pnas.1907975116</a></li>
+      <li id="r-best">R. B. Best et al., «Optimization of the additive CHARMM all-atom protein force field
+        targeting improved sampling of the backbone φ, ψ and side-chain χ<sub>1</sub> and χ<sub>2</sub>
+        dihedral angles», <i>J. Chem. Theory Comput.</i> <b>8</b>, 3257–⁠3273 (2012).
+        <a href="https://doi.org/10.1021/ct300400x">doi:10.1021/ct300400x</a></li>
+      <li id="r-huang">J. Huang et al., «CHARMM36m: an improved force field for folded and intrinsically
+        disordered proteins», <i>Nat. Methods</i> <b>14</b>, 71–⁠73 (2017).
+        <a href="https://doi.org/10.1038/nmeth.4067">doi:10.1038/nmeth.4067</a></li>
+      <li id="r-openmm">P. Eastman et al., «OpenMM 7: Rapid development of high performance algorithms for
+        molecular dynamics», <i>PLoS Comput. Biol.</i> <b>13</b>, e1005659 (2017).
+        <a href="https://doi.org/10.1371/journal.pcbi.1005659">doi:10.1371/journal.pcbi.1005659</a></li>
+      <li id="r-mdtraj">R. T. McGibbon et al., «MDTraj: A modern open library for the analysis of molecular
+        dynamics trajectories», <i>Biophys. J.</i> <b>109</b>, 1528–⁠1532 (2015).
+        <a href="https://doi.org/10.1016/j.bpj.2015.08.015">doi:10.1016/j.bpj.2015.08.015</a></li>
+      <li id="r-graf">J. Graf, P. H. Nguyen, G. Stock, H. Schwalbe, «Structure and dynamics of the homologous
+        series of alanine peptides: a joint molecular dynamics/NMR study», <i>J. Am. Chem. Soc.</i>
+        <b>129</b>, 1179–⁠1189 (2007). <a href="https://doi.org/10.1021/ja0660406">doi:10.1021/ja0660406</a></li>
+      <li id="r-coifman">R. R. Coifman, S. Lafon, «Diffusion maps», <i>Appl. Comput. Harmon. Anal.</i>
+        <b>21</b>, 5–⁠30 (2006). <a href="https://doi.org/10.1016/j.acha.2006.04.006">doi:10.1016/j.acha.2006.04.006</a></li>
+      <li id="r-nadler">B. Nadler, S. Lafon, R. R. Coifman, I. G. Kevrekidis, «Diffusion maps, spectral
+        clustering and reaction coordinates of dynamical systems» (2005).
+        <a href="https://doi.org/10.48550/arXiv.math/0503445">arXiv:math/0503445</a></li>
+      <li id="r-trstanova">Z. Trstanova, B. Leimkuhler, T. Lelièvre, «Local and global perspectives on
+        diffusion maps in the analysis of molecular systems», <i>Proc. R. Soc. A</i> <b>476</b>, 20190036
+        (2020). <a href="https://doi.org/10.1098/rspa.2019.0036">doi:10.1098/rspa.2019.0036</a></li>
+    </ol>
+  </main>
+</div>
+<a class="su" href="#indice">↑ Indice</a>
+
+<footer class="piede">
+  <div class="contenitore">
+    <p>Francesco Bellina · dicembre 2026. Pagina aggiornata il 20 dicembre 2026.</p>
+    <p>Grafici del laboratorio con plotly.js (licenza MIT); nessuna risorsa esterna.</p>
+  </div>
+</footer>
+</body>
+</html>
